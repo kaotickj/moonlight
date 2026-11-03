@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private TextView phase, illumination, instant, events, status;
     private MoonView moon;
+    private ToolboxDialog toolbox;
     private CalendarView calendar;
     private long selected;
     private int generation;
@@ -136,6 +137,8 @@ public class MainActivity extends Activity {
         menu.add(0, 6, 5, "Credits & licenses");
         menu.add(0, 7, 6, "Reading the Moon");
         menu.add(0, 8, 7, "Support Kaotick Jay (optional)");
+        menu.add(0, 9, 8, "Planetary hours");
+        menu.add(0, 10, 9, "Ritual correspondences");
     }
     private void info(String title, String message) {
         TextView content = new TextView(this);
@@ -162,8 +165,8 @@ public class MainActivity extends Activity {
                 ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Moonlight",
                     phase.getText()+"\n"+illumination.getText()+"\n"+instant.getText()+"\n\n"+events.getText()));
                 Toast.makeText(this,"Copied to your clipboard",Toast.LENGTH_SHORT).show(); break;
-            case 4: info("About Moonlight", "Moonlight 0.2.1\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply."); break;
-            case 5: info("Free means free", "No advertising. No telemetry. No tracking. No account or email address required. Nothing collected, sold or shared.\n\nAll moon calculations happen on your device. This app requests no Android permissions and makes no network connections itself. Optional support links open external services in your browser only when you choose them. Dates use your device clock and time zone; location is not accessed.\n\nCopy details only writes to your clipboard when you choose it. The app does not read your clipboard."); break;
+            case 4: info("About Moonlight", "Moonlight 0.3.0\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply."); break;
+            case 5: info("Free means free", "No advertising. No telemetry. No tracking. No account or email address required. Nothing collected, sold or shared.\n\nAll moon calculations happen on your device. This app makes no network connections itself. Optional GPS location requests permission only when you tap Use device location in Planetary hours. No background location or network provider is used. Coordinates and correspondences are saved locally; Forget saved location removes coordinates. Manual entry always remains available. Optional support links open external services in your browser only when you choose them. Dates use your device clock and time zone; the Moon screen does not access location.\n\nCopy details only writes to your clipboard when you choose it. The app does not read your clipboard."); break;
             case 6:
                 String licenses;
                 try {
@@ -176,6 +179,12 @@ public class MainActivity extends Activity {
                 info("Credits & licenses", licenses); break;
             case 7: info("Reading the Moon", "Illumination is the sunlit fraction of the lunar disk. Phase names describe the nearest of eight phase sectors; a Full Moon label does not mean the exact event instant.\n\nThe cratered illustration is decorative: waxing is lit on the right. It does not show your local sky orientation, lunar libration or eclipse darkening.\n\nCalendar dates show local noon. Now refreshes each minute. Event times use your device time zone and the offset at each event.\n\nSupported dates: 2001–2100. Astronomy Engine calculates event times numerically. Selected NASA reference events agree within two minutes; this is not a guarantee across the full range."); break;
             case 8: info("Support Kaotick Jay", "Optional support for Kaotick Jay. Moonlight stays completely free; donations unlock nothing.\n\nGitHub Sponsors: https://github.com/sponsors/kaotickj\nPatreon: https://www.patreon.com/KaotickJay\nPayPal: https://paypal.me/kaotickj\n\nLinks open your browser. Those services have their own privacy policies."); break;
+            case 9:
+                if (toolbox != null) toolbox.close();
+                toolbox = new ToolboxDialog(this); toolbox.hours(); break;
+            case 10:
+                if (toolbox != null) toolbox.close();
+                toolbox = new ToolboxDialog(this); toolbox.correspondences(); break;
             default: return false;
         }
         return true;
@@ -265,12 +274,17 @@ public class MainActivity extends Activity {
         status.setText("Choose a date between 2001 and 2100, then try again.");
     }
     @Override protected void onResume() { super.onResume(); main.post(tick); if (!live) refresh(); }
-    @Override protected void onPause() { main.removeCallbacks(tick); super.onPause(); }
+    @Override protected void onPause() { if (toolbox != null) toolbox.pause(); main.removeCallbacks(tick); super.onPause(); }
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putLong("selected", selected); out.putBoolean("live", live); super.onSaveInstanceState(out);
     }
     @Override protected void onDestroy() {
+        if (toolbox != null) toolbox.close();
         ++generation; main.removeCallbacks(tick); worker.shutdownNow(); super.onDestroy();
+    }
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == ToolboxDialog.LOCATION_PERMISSION && toolbox != null) toolbox.locationPermissionResult();
     }
     static class MoonView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -1,0 +1,68 @@
+Moonlight toolbox local validation — 2026-11-03
+Base commit: f0a8c5739fc9751c8433fa4ed293afc5493165e8
+
+Implemented in an isolated new checkout; no existing user checkout modified.
+No push, release publication, signing-key operation or workflow dispatch.
+Android application ID app.jay.moonlight, version and signing workflow unchanged.
+Moon opening art, layout, phase engine, date controls and events remain unchanged.
+
+AUTOMATED CHECKS
+python3 -m unittest discover -s tests -v: 24 passed.
+- All 10 original lunar tests, including vendored engine integrity and NASA events.
+- Solar/day/night continuity and ruler sequence, equinox plausibility.
+- Every hourly boundary ±1 ms; exact sunrise, sunset, next sunrise.
+- Before dawn uses previous solar day.
+- Spring and autumn New York DST transitions use equal elapsed-time hours and
+  show both offsets.
+- Kathmandu, Chatham and Kiritimati fractional offsets/date-line handling.
+- Polar summer/winter, missing events, invalid coordinates/zones/date limits.
+- Correspondence source validation and Unicode metadata round-trip.
+The equinox check is a plausibility bound, not independent high-precision
+validation of solar-event accuracy; rise/set reuses the existing Astronomy Engine.
+
+xvfb-run -a python3 tests/ui_smoke.py (from repository root): passed.
+Used temporary extracted Debian Tkinter packages and temporary notebook only.
+Verified actual Tk widgets: Moon startup/result, date calculation with both DST
+ offsets, invalid-input clearing, both location controls, mocked device fix,
+ time-zone retention, correspondence save/reopen/delete.
+GPS hardware and Windows OS location are not covered by the mocked fix.
+
+FOLLOW-UP FULL ANDROID BUILD
+Prepared Gradle 8.7 and SDK platform/build-tools 34 in /tmp. Reused existing JDK
+17.0.20.1 and Python 3.12.15 read-only. Gradle dependency cache stayed in /tmp.
+No signing keys accessed; existing release-signing configuration unchanged.
+Command: gradle --no-daemon --max-workers=2 :app:assembleDebug :app:lintDebug
+         :app:assembleRelease :app:lintRelease
+Result: BUILD SUCCESSFUL; debug and release lint each 0 errors, 34 warnings.
+Warnings: localization strings (including new toolbox messages), existing drawing
+allocations, existing backup configuration and conditional ChromeOS ABI support.
+Native-library stripping was unavailable; original native libraries were packaged.
+
+Artifact: app/build/outputs/apk/release/app-release-unsigned.apk
+SHA-256: 1665107a778611a3ea908e689a82bd4966bff02ef57e28c313a500eecade7ccc
+Debug: app/build/outputs/apk/debug/app-debug-unsigned.apk
+SHA-256: e5c6f53c636b29388251dbedfd85eb836afbbfb2d98b8cd61bb86cef6716f860
+These are verification artifacts, deliberately UNSIGNED, not installable releases.
+apksigner correctly reports missing signature. No key was used or generated.
+
+APK manifest inspection confirms app.jay.moonlight, versionCode 3/versionName 0.2.1,
+minSdk 24, target/compile SDK 34, arm64-v8a and x86_64. Only coarse/fine location
+permissions; no Internet/background-location permission. Location, GPS and network
+location hardware are explicitly optional, so manual-only devices remain eligible.
+Bundled requirements contain 646 zoneinfo files including America/New_York and
+both tzdata license notices. No runtime zone download is required.
+
+Location adapter tests (5) pass with fake providers only: fresh fix, stale/invalid/
+missing fix rejection, connection failure, cancellation, Windows permission failure.
+No device location permission, real GPS fix, Windows location provider or physical
+Android device was used. Windows stale-fix rejection was also tightened.
+Python compilation and git diff --check passed.
+
+STILL REQUIRED BEFORE RELEASE
+- Android phone/emulator: allow/deny/approximate-only permissions, disabled GPS,
+  no fix timeout, fresh fix, repeated taps, background/close and rotation;
+  keyboard/small screen/accessibility; notebook CRUD and persistence.
+- Windows UI/location and real Linux gpsd hardware checks; frozen desktop builds
+  with tzdata files and license notices included.
+- Book and edition from Jay, followed by verification of any Kraig-specific tables.
+- Release version bump and signing decision, then authorized build/publication.

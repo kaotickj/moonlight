@@ -1,0 +1,2 @@
+# Offline IANA zone fallback, required on Windows and portable desktop bundles.
+tzdata==2025.2
