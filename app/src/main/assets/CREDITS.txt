@@ -35,10 +35,3 @@ Android Python integration: Chaquopy 17.1.0, Chaquopy contributors
 https://github.com/chaquo/chaquopy
 Python runtime: Python Software Foundation and contributors
 Desktop UI: Tcl/Tk contributors (Tkinter). Distributed runtime license texts accompany desktop binaries.
-
-Toolbox addition: tzdata (Python Software Foundation), Apache License 2.0.
-IANA time zone database data is public domain. The tzdata wheel retains its
-license notices; include them when bundling desktop/Android distributions.
-Planetary-hour division reference: Donald Michael Kraig, "Precision in Magick",
-https://www.llewellyn.com/blog/2012/01/precision-in-magick/ . No book-specific
-correspondence tables are reproduced or asserted to be verified.

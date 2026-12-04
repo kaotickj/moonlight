@@ -1,0 +1,73 @@
+name: Windows portable build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Test Moonlight
+        run: python -m unittest discover -s tests -v
+      - name: Install packaging tool
+        run: python -m pip install 'pyinstaller==6.22.3'
+      - name: Build the executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --noupx --onedir --windowed --name Moonlight `
+            --paths 'app/src/main/python' --add-data 'app/src/main/python:app/src/main/python' `
+            --add-data 'CREDITS.txt:.' --add-data 'LICENSE:.' --add-data 'PYTHON-LICENSE.txt:.' desktop.py
+      - name: Package and launch the portable ZIP
+        run: |
+          $match = [regex]::Match((Get-Content app/build.gradle -Raw), "versionName\s+'([0-9.]+)'")
+          if (!$match.Success) { throw 'Moonlight version is missing from app/build.gradle.' }
+          $version = $match.Groups[1].Value
+          @"
+          Moonlight $version for Windows x64
+
+          Extract the ZIP, open the Moonlight folder, and double-click Moonlight.exe.
+          Keep the _internal folder next to the executable.
+          Correspondence notes are stored in your Windows user profile.
+          "@ | Set-Content dist/Moonlight/START-HERE.txt
+          New-Item -ItemType Directory -Path release | Out-Null
+          $zip = "release/Moonlight-$version-windows-x64.zip"
+          Compress-Archive -LiteralPath dist/Moonlight -DestinationPath $zip
+
+          $smokeDirectory = Join-Path $env:RUNNER_TEMP 'Moonlight portable smoke'
+          Expand-Archive -LiteralPath $zip -DestinationPath $smokeDirectory
+          $exe = Join-Path $smokeDirectory 'Moonlight/Moonlight.exe'
+          $process = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          try {
+            for ($attempt = 0; $attempt -lt 40; $attempt++) {
+              $process.Refresh()
+              if ($process.HasExited -or $process.MainWindowTitle -eq 'Moonlight') { break }
+              Start-Sleep -Milliseconds 500
+            }
+            if ($process.HasExited -or $process.MainWindowTitle -ne 'Moonlight') {
+              throw 'The extracted Windows build did not open its main window.'
+            }
+            Write-Host 'The extracted Moonlight build opened its main window.'
+          } finally {
+            if (!$process.HasExited) {
+              $null = $process.CloseMainWindow()
+              if (!$process.WaitForExit(5000)) { $process.Kill() }
+            }
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Moonlight-windows-x64
+          path: release/*.zip
+          compression-level: 0
+          if-no-files-found: error

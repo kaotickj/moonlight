@@ -87,16 +87,16 @@ class Moonlight:
         tools.add_command(label='Go to date', command=lambda: self.date_entry.focus_set())
         tools.add_command(label='Copy moon details & events', command=self.copy, accelerator='Ctrl+C')
         tools.add_separator()
-        tools.add_command(label='Planetary hours…', command=lambda: toolbox_ui.open_hours(self.root))
+        tools.add_command(label='Working brief…', command=lambda: toolbox_ui.open_brief(self.root))
         tools.add_command(label='Ritual correspondences…', command=lambda: toolbox_ui.open_correspondences(self.root))
         tools.add_separator()
         tools.add_command(label='Exit', command=self.close)
         bar.add_cascade(label='Tools', menu=tools)
         help_menu = tk.Menu(bar, tearoff=False)
         help_menu.add_command(label='About Moonlight', command=lambda: self.info('About Moonlight',
-            'Moonlight 0.3.0\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply.'))
+            'Moonlight 0.3.1\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply.'))
         help_menu.add_command(label='Privacy — free means free', command=lambda: self.info('Free means free',
-            'No advertising. No telemetry. No tracking. No account or email address required. Nothing collected, sold or shared.\n\nAll calculations happen on your device. No remote network calls by Moonlight. Device location is requested only when you choose it in Planetary hours. Windows uses system location providers with separate consent; Linux reads an optional local GPS receiver. Manual coordinates always remain available. Correspondences are saved locally. Dates use your device clock and time zone.\n\nCopy details writes only to your clipboard when you choose it. The app does not read your clipboard.'))
+            'No advertising. No telemetry. No tracking. No account or email address required. No telemetry or personal data is sent to us. Your saved preferences and correspondence notes stay on this device.\n\nAll calculations happen on your device. No remote network calls by Moonlight. No location access, coordinate entry or location-based calculations. Correspondences are saved locally. Dates use your device clock and time zone.\n\nCopy details writes only to your clipboard when you choose it. The app does not read your clipboard.'))
         help_menu.add_command(label='Credits & licenses', command=lambda: self.info('Credits & licenses',
             (BASE / 'CREDITS.txt').read_text(encoding='utf-8')))
         help_menu.add_command(label='Reading the Moon', command=lambda: self.info('Reading the Moon',

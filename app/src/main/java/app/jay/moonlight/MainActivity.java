@@ -63,6 +63,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getSharedPreferences("toolbox", MODE_PRIVATE).edit()
+            .remove("latitude").remove("longitude").remove("zone").apply();
         selected = state == null ? System.currentTimeMillis() : state.getLong("selected");
         live = state == null || state.getBoolean("live");
         ScrollView scroll = new ScrollView(this);
@@ -137,7 +139,7 @@ public class MainActivity extends Activity {
         menu.add(0, 6, 5, "Credits & licenses");
         menu.add(0, 7, 6, "Reading the Moon");
         menu.add(0, 8, 7, "Support Kaotick Jay (optional)");
-        menu.add(0, 9, 8, "Planetary hours");
+        menu.add(0, 9, 8, "Working brief");
         menu.add(0, 10, 9, "Ritual correspondences");
     }
     private void info(String title, String message) {
@@ -165,8 +167,8 @@ public class MainActivity extends Activity {
                 ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Moonlight",
                     phase.getText()+"\n"+illumination.getText()+"\n"+instant.getText()+"\n\n"+events.getText()));
                 Toast.makeText(this,"Copied to your clipboard",Toast.LENGTH_SHORT).show(); break;
-            case 4: info("About Moonlight", "Moonlight 0.3.0\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply."); break;
-            case 5: info("Free means free", "No advertising. No telemetry. No tracking. No account or email address required. Nothing collected, sold or shared.\n\nAll moon calculations happen on your device. This app makes no network connections itself. Optional GPS location requests permission only when you tap Use device location in Planetary hours. No background location or network provider is used. Coordinates and correspondences are saved locally; Forget saved location removes coordinates. Manual entry always remains available. Optional support links open external services in your browser only when you choose them. Dates use your device clock and time zone; the Moon screen does not access location.\n\nCopy details only writes to your clipboard when you choose it. The app does not read your clipboard."); break;
+            case 4: info("About Moonlight", "Moonlight 0.3.1\nCreated by Kaotick Jay.\n\nA free, offline window to the Moon. Current phase, illumination, date exploration and upcoming new and full moons.\n\nFree means free. No ads, subscriptions, accounts or tradeoffs. See Credits & licenses for attribution.\n\nOptional support:\nhttps://github.com/sponsors/kaotickj\nhttps://www.patreon.com/KaotickJay\nhttps://paypal.me/kaotickj\n\nSupport links open your browser; third-party privacy policies apply."); break;
+            case 5: info("Free means free", "No advertising. No telemetry. No tracking. No account or email address required. No telemetry or personal data is sent to us. Your saved preferences and correspondence notes stay on this device.\n\nAll moon calculations happen on your device. This app makes no network connections itself. No location permissions, GPS access or coordinate entry. Correspondence notes are saved locally. Optional support links open external services in your browser only when you choose them. Dates use your device clock and time zone; the Moon screen does not access location.\n\nCopy details only writes to your clipboard when you choose it. The app does not read your clipboard."); break;
             case 6:
                 String licenses;
                 try {
@@ -181,7 +183,7 @@ public class MainActivity extends Activity {
             case 8: info("Support Kaotick Jay", "Optional support for Kaotick Jay. Moonlight stays completely free; donations unlock nothing.\n\nGitHub Sponsors: https://github.com/sponsors/kaotickj\nPatreon: https://www.patreon.com/KaotickJay\nPayPal: https://paypal.me/kaotickj\n\nLinks open your browser. Those services have their own privacy policies."); break;
             case 9:
                 if (toolbox != null) toolbox.close();
-                toolbox = new ToolboxDialog(this); toolbox.hours(); break;
+                toolbox = new ToolboxDialog(this); toolbox.brief(); break;
             case 10:
                 if (toolbox != null) toolbox.close();
                 toolbox = new ToolboxDialog(this); toolbox.correspondences(); break;
@@ -274,17 +276,13 @@ public class MainActivity extends Activity {
         status.setText("Choose a date between 2001 and 2100, then try again.");
     }
     @Override protected void onResume() { super.onResume(); main.post(tick); if (!live) refresh(); }
-    @Override protected void onPause() { if (toolbox != null) toolbox.pause(); main.removeCallbacks(tick); super.onPause(); }
+    @Override protected void onPause() { main.removeCallbacks(tick); super.onPause(); }
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putLong("selected", selected); out.putBoolean("live", live); super.onSaveInstanceState(out);
     }
     @Override protected void onDestroy() {
         if (toolbox != null) toolbox.close();
         ++generation; main.removeCallbacks(tick); worker.shutdownNow(); super.onDestroy();
-    }
-    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == ToolboxDialog.LOCATION_PERMISSION && toolbox != null) toolbox.locationPermissionResult();
     }
     static class MoonView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -14,8 +14,8 @@ android {
         applicationId 'app.jay.moonlight'
         minSdk 24
         targetSdk 34
-        versionCode 4
-        versionName '0.3.0'
+        versionCode 5
+        versionName '0.3.1'
         ndk {
             if (arm64Only) { abiFilters 'arm64-v8a' }
             else { abiFilters 'arm64-v8a', 'x86_64' }
@@ -32,7 +32,5 @@ chaquopy {
     defaultConfig {
         version = '3.12'
         buildPython 'python'
-        // Bundle IANA zones so Android never downloads runtime time-zone data.
-        pip { install 'tzdata==2025.2' }
     }
 }
