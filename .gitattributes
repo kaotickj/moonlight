@@ -1,0 +1,2 @@
+# Keep Astronomy Engine’s pinned upstream bytes on every platform.
+app/src/main/python/astronomy.py -text
